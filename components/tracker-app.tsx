@@ -1,7 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { BriefcaseBusiness, CalendarDays, ChevronDown, Languages, MapPin, Plus, Search, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { BriefcaseBusiness, CalendarDays, ChevronDown, Languages, LogOut, MapPin, Plus, Search, Trash2 } from 'lucide-react'
+import { createApplication, deleteApplication, updateApplicationStatus } from '@/app/actions/applications'
+import type { ApplicationInput } from '@/lib/application-validation'
+import { signOut } from '@/lib/auth-client'
 import { ApplicationForm } from './application-form'
 import { copy, type Application, type Language, type Status } from './translations'
 
@@ -25,19 +29,50 @@ function formatDate(value: string, language: Language) {
   }).format(new Date(`${value}T12:00:00`))
 }
 
-export function TrackerApp() {
+type TrackerAppProps = {
+  initialApplications: Application[]
+  user: { email: string; name: string }
+}
+
+export function TrackerApp({ initialApplications, user }: TrackerAppProps) {
+  const router = useRouter()
   const [language, setLanguage] = useState<Language>('en')
-  const [applications, setApplications] = useState<Application[]>([])
+  const [applications, setApplications] = useState<Application[]>(initialApplications)
   const [query, setQuery] = useState('')
   const [city, setCity] = useState('all')
   const [activeFilter, setActiveFilter] = useState<Status | 'all'>('all')
   const [showForm, setShowForm] = useState(false)
   const [notice, setNotice] = useState('')
+  const [busyIds, setBusyIds] = useState<string[]>([])
+  const [signingOut, setSigningOut] = useState(false)
+  const noticeTimer = useRef<number | null>(null)
   const t = copy[language]
 
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
+
+  useEffect(() => () => {
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
+  }, [])
+
+  function showNotice(message: string) {
+    setNotice(message)
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
+    noticeTimer.current = window.setTimeout(() => setNotice(''), 2600)
+  }
+
+  function setItemBusy(id: string, busy: boolean) {
+    setBusyIds((items) => {
+      if (busy) return items.includes(id) ? items : [...items, id]
+      return items.filter((item) => item !== id)
+    })
+  }
+
+  function redirectToSignIn() {
+    router.push('/sign-in')
+    router.refresh()
+  }
 
   const counts = useMemo(() => ({
     total: applications.length,
@@ -55,19 +90,108 @@ export function TrackerApp() {
     return matchesSearch && matchesCity && matchesStatus
   }), [applications, query, city, activeFilter])
 
-  function addApplication(application: Omit<Application, 'id'>) {
-    setApplications((items) => [{ ...application, id: crypto.randomUUID() }, ...items])
-    setNotice(language === 'de' ? 'Bewerbung hinzugefügt' : 'Application added')
+  async function addApplication(application: ApplicationInput) {
+    const result = await createApplication(application)
+    if (!result.ok) {
+      if (result.error === 'unauthorized') {
+        redirectToSignIn()
+        return t.sessionExpired
+      }
+      return t.saveError
+    }
+
+    setApplications((items) => [result.data, ...items])
+    showNotice(t.added)
     setShowForm(false)
-    window.setTimeout(() => setNotice(''), 2600)
+    return null
   }
 
-  function updateStatus(id: string, status: Status) {
+  async function updateStatus(id: string, status: Status) {
+    const previous = applications.find((item) => item.id === id)
+    if (!previous || previous.status === status) return
+
     setApplications((items) => items.map((item) => item.id === id ? { ...item, status } : item))
+    setItemBusy(id, true)
+    try {
+      const result = await updateApplicationStatus(id, status)
+      if (!result.ok) {
+        if (result.error === 'unauthorized') {
+          redirectToSignIn()
+          return
+        }
+        if (result.error === 'not_found') {
+          setApplications((items) => items.filter((item) => item.id !== id))
+          showNotice(t.statusError)
+          return
+        }
+        setApplications((items) => items.map((item) => item.id === id ? previous : item))
+        showNotice(t.statusError)
+      }
+    } catch {
+      setApplications((items) => items.map((item) => item.id === id ? previous : item))
+      showNotice(t.statusError)
+    } finally {
+      setItemBusy(id, false)
+    }
   }
 
-  function deleteApplication(id: string) {
+  function restoreRemoved(removed: Application, index: number) {
+    setApplications((items) => {
+      if (items.some((item) => item.id === removed.id)) return items
+      const next = [...items]
+      next.splice(Math.min(index, next.length), 0, removed)
+      return next
+    })
+  }
+
+  async function handleDelete(id: string) {
+    const index = applications.findIndex((item) => item.id === id)
+    if (index === -1) return
+    if (!window.confirm(t.deleteConfirm)) return
+
+    const removed = applications[index]
     setApplications((items) => items.filter((item) => item.id !== id))
+    setItemBusy(id, true)
+    try {
+      const result = await deleteApplication(id)
+      if (!result.ok) {
+        if (result.error === 'unauthorized') {
+          redirectToSignIn()
+          return
+        }
+        if (result.error === 'not_found') {
+          showNotice(t.deleted)
+          return
+        }
+        restoreRemoved(removed, index)
+        showNotice(t.deleteError)
+        return
+      }
+      showNotice(t.deleted)
+    } catch {
+      restoreRemoved(removed, index)
+      showNotice(t.deleteError)
+    } finally {
+      setItemBusy(id, false)
+    }
+  }
+
+  async function handleSignOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      const result = await signOut()
+      if (result.error) {
+        setSigningOut(false)
+        showNotice(t.signOutError)
+        return
+      }
+      router.push('/sign-in')
+      router.refresh()
+    } catch {
+      setSigningOut(false)
+      showNotice(t.signOutError)
+    }
   }
 
   const metrics = [
@@ -85,13 +209,23 @@ export function TrackerApp() {
           <span className="brand-name">ausbildung<span>/</span>tracker</span>
         </a>
         <div className="topbar-actions">
-          <span className="session-note"><span className="session-dot" />{t.sessionNotice}</span>
-          <div className="language-switch" aria-label={t.language}>
+          <div className="account-chip" title={`${user.name} · ${user.email}`}>
+            <span className="session-dot" aria-hidden="true" />
+            <span className="account-text">
+              <span className="account-label">{t.sessionNotice}</span>
+              <span className="account-email">{user.email}</span>
+            </span>
+          </div>
+          <div className="language-switch" role="group" aria-label={t.language}>
             <Languages aria-hidden="true" />
             <button type="button" className={language === 'en' ? 'language-active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
             <span aria-hidden="true">/</span>
             <button type="button" className={language === 'de' ? 'language-active' : ''} aria-pressed={language === 'de'} onClick={() => setLanguage('de')}>DE</button>
           </div>
+          <button className="signout-button" type="button" onClick={handleSignOut} disabled={signingOut} aria-busy={signingOut} aria-label={t.signOut} title={t.signOut}>
+            <LogOut aria-hidden="true" />
+            <span>{t.signOut}</span>
+          </button>
         </div>
       </header>
 
@@ -159,31 +293,34 @@ export function TrackerApp() {
           </div>
         ) : (
           <div className="application-list">
-            {filtered.map((item, index) => (
-              <article className="application-row" key={item.id}>
-                <span className="row-index">{String(index + 1).padStart(2, '0')}</span>
-                <div className="company-cell">
-                  <div className="company-avatar" aria-hidden="true">{item.company.slice(0, 1).toUpperCase()}</div>
-                  <div className="company-copy">
-                    <h3>{item.company}</h3>
-                    <p>{item.role}</p>
+            {filtered.map((item, index) => {
+              const busy = busyIds.includes(item.id)
+              return (
+                <article className="application-row" key={item.id} aria-busy={busy || undefined}>
+                  <span className="row-index">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="company-cell">
+                    <div className="company-avatar" aria-hidden="true">{item.company.slice(0, 1).toUpperCase()}</div>
+                    <div className="company-copy">
+                      <h3>{item.company}</h3>
+                      <p>{item.role}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="row-meta row-city"><MapPin aria-hidden="true" /><span>{item.city}</span></div>
-                <div className="row-meta row-date"><CalendarDays aria-hidden="true" /><span>{formatDate(item.dateApplied, language)}</span></div>
-                <label className={`status-select ${statusClasses[item.status]}`}>
-                  <span className="status-dot" />
-                  <select aria-label={`${t.statusLabel}: ${item.company}`} value={item.status} onChange={(event) => updateStatus(item.id, event.target.value as Status)}>
-                    {(['Planned', 'Applied', 'Interview', 'Offer', 'Rejected'] as Status[]).map((status) => <option key={status} value={status}>{statusText(status, language)}</option>)}
-                  </select>
-                  <ChevronDown aria-hidden="true" />
-                </label>
-                <button className="icon-button delete-button" type="button" aria-label={`${t.delete}: ${item.company}`} title={t.delete} onClick={() => deleteApplication(item.id)}>
-                  <Trash2 aria-hidden="true" />
-                </button>
-                {item.notes && <p className="row-notes">{item.notes}</p>}
-              </article>
-            ))}
+                  <div className="row-meta row-city"><MapPin aria-hidden="true" /><span>{item.city}</span></div>
+                  <div className="row-meta row-date"><CalendarDays aria-hidden="true" /><span>{formatDate(item.dateApplied, language)}</span></div>
+                  <label className={`status-select ${statusClasses[item.status]}`}>
+                    <span className="status-dot" />
+                    <select aria-label={`${t.statusLabel}: ${item.company}`} value={item.status} disabled={busy} onChange={(event) => updateStatus(item.id, event.target.value as Status)}>
+                      {(['Planned', 'Applied', 'Interview', 'Offer', 'Rejected'] as Status[]).map((status) => <option key={status} value={status}>{statusText(status, language)}</option>)}
+                    </select>
+                    <ChevronDown aria-hidden="true" />
+                  </label>
+                  <button className="icon-button delete-button" type="button" aria-label={`${t.delete}: ${item.company}`} title={t.delete} disabled={busy} onClick={() => handleDelete(item.id)}>
+                    <Trash2 aria-hidden="true" />
+                  </button>
+                  {item.notes && <p className="row-notes">{item.notes}</p>}
+                </article>
+              )
+            })}
           </div>
         )}
 
