@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, BriefcaseBusiness, Check, Languages, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
+import { DemoButton } from './demo-button'
 import { authCopy, copy, type Language } from './translations'
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
@@ -171,6 +172,11 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               {isSignUp ? t.signInLink : t.createLink}
             </Link>
           </p>
+
+          <div className="auth-demo">
+            <p>{t.demoPrompt}</p>
+            <DemoButton language={language} variant="outline" />
+          </div>
         </section>
       </section>
 

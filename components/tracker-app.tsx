@@ -32,9 +32,10 @@ function formatDate(value: string, language: Language) {
 type TrackerAppProps = {
   initialApplications: Application[]
   user: { email: string; name: string }
+  isDemo?: boolean
 }
 
-export function TrackerApp({ initialApplications, user }: TrackerAppProps) {
+export function TrackerApp({ initialApplications, user, isDemo = false }: TrackerAppProps) {
   const router = useRouter()
   const [language, setLanguage] = useState<Language>('en')
   const [applications, setApplications] = useState<Application[]>(initialApplications)
@@ -212,8 +213,8 @@ export function TrackerApp({ initialApplications, user }: TrackerAppProps) {
           <div className="account-chip" title={`${user.name} · ${user.email}`}>
             <span className="session-dot" aria-hidden="true" />
             <span className="account-text">
-              <span className="account-label">{t.sessionNotice}</span>
-              <span className="account-email">{user.email}</span>
+              <span className="account-label">{isDemo ? t.demoSession : t.sessionNotice}</span>
+              <span className="account-email">{isDemo ? t.demoData : user.email}</span>
             </span>
           </div>
           <div className="language-switch" role="group" aria-label={t.language}>

@@ -4,6 +4,7 @@ A bilingual application tracker for people applying to an Ausbildung in Germany.
 
 ## Features
 
+- Public landing page with one-click demo: a guest workspace is created and seeded with six sample applications, so the app can be tried without signing up.
 - Create an account and sign in with email and password.
 - Track company, city, specialization, status, application date, and notes.
 - Search applications and filter by city or status.
@@ -46,7 +47,7 @@ In v0, connect the Neon integration from the project settings; the environment v
    pnpm dev
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000). You will be redirected to the sign-in page until you create an account.
+4. Open [http://localhost:3000](http://localhost:3000). The landing page offers a one-click demo with sample data, plus sign-in and sign-up for real accounts.
 
 ## Deploy to Vercel
 
@@ -57,15 +58,18 @@ Import this GitHub repository into Vercel with the repository root as the projec
 ```text
 app/
   actions/applications.ts   # authenticated create, status update, delete actions
+  actions/demo.ts           # seeds sample data for a guest demo account
   api/auth/[...all]/route.ts # Better Auth handler
   sign-in/page.tsx
   sign-up/page.tsx
   globals.css               # responsive design system and layouts
   layout.tsx                # page metadata, fonts, and viewport
-  page.tsx                  # authenticated tracker route
+  page.tsx                  # landing page for visitors, tracker for signed-in users
 components/
   application-form.tsx
   auth-form.tsx
+  demo-button.tsx           # one-click guest demo
+  landing-page.tsx          # public landing page
   tracker-app.tsx
   translations.ts
 lib/
@@ -73,6 +77,8 @@ lib/
   applications.ts           # user-scoped application queries
   auth-client.ts
   auth.ts                   # Better Auth server configuration
+  demo.ts                   # demo email domain and sample applications
   db/                       # Drizzle schema and Postgres connection
+public/landing/             # product screenshot used on the landing page
 next.config.ts              # security response headers
 ```

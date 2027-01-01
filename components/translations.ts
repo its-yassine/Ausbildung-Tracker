@@ -33,6 +33,8 @@ export const copy = {
     offerStatus: 'Offer',
     allCities: 'All cities',
     sessionNotice: 'Saved to your account',
+    demoSession: 'Demo session',
+    demoData: 'Sample data — edit freely',
     signOut: 'Sign out',
     saving: 'Saving…',
     saveError: 'Could not save this application. Please try again.',
@@ -86,6 +88,8 @@ export const copy = {
     offerStatus: 'Angebot',
     allCities: 'Alle Städte',
     sessionNotice: 'In deinem Konto gespeichert',
+    demoSession: 'Demo-Sitzung',
+    demoData: 'Beispieldaten – frei bearbeitbar',
     signOut: 'Abmelden',
     saving: 'Wird gespeichert…',
     saveError: 'Die Bewerbung konnte nicht gespeichert werden. Bitte erneut versuchen.',
@@ -139,6 +143,7 @@ export const authCopy = {
     featureStored: 'Applications stay stored between visits.',
     featurePrivate: 'Each account sees only its own applications.',
     featureBilingual: 'English and German, on mobile and desktop.',
+    demoPrompt: 'Just looking around? Open a guest workspace with sample data — no sign-up needed.',
     footer: 'Ausbildung Tracker · Germany',
   },
   de: {
@@ -170,6 +175,121 @@ export const authCopy = {
     featureStored: 'Bewerbungen bleiben zwischen Besuchen gespeichert.',
     featurePrivate: 'Jedes Konto sieht nur seine eigenen Bewerbungen.',
     featureBilingual: 'Deutsch und Englisch, auf Handy und Desktop.',
+    demoPrompt: 'Nur am Schauen? Öffne einen Gast-Arbeitsbereich mit Beispieldaten – ohne Anmeldung.',
+    footer: 'Ausbildung Tracker · Deutschland',
+  },
+} as const
+
+export const demoCopy = {
+  en: {
+    idle: 'Try the live demo',
+    busy: 'Opening demo…',
+    error: 'Could not start the demo. Please try again.',
+  },
+  de: {
+    idle: 'Live-Demo starten',
+    busy: 'Demo wird geöffnet…',
+    error: 'Die Demo konnte nicht gestartet werden. Bitte erneut versuchen.',
+  },
+} as const
+
+export const landingCopy = {
+  en: {
+    eyebrow: 'AUSBILDUNG TRACKER · GERMANY',
+    titleLines: ['Ausbildung search.', 'One clear view.'],
+    subtitle:
+      'A bilingual tracker for Ausbildung applicants in Germany. Log every company, move each application through its stages, and see what needs a follow-up — on your phone or on your desk.',
+    createAccount: 'Create an account',
+    demoNote:
+      'One click opens a guest workspace with six sample applications. No sign-up, no email — the data is only there to try.',
+    meta: ['EN / DE', 'MOBILE-READY', 'ACCOUNT-BACKED', 'NEXT.JS 16'],
+    shotAlt:
+      'Screenshot of the Ausbildung Tracker showing four totals above a list of sample applications with status selectors.',
+    shotCaption: 'FIG. 01 — TRACKER VIEW, DEMO DATA',
+    featuresLabel: 'What the app does',
+    features: [
+      {
+        title: 'Status in one click',
+        body: 'Move an application from Planned to Applied, Interview, Offer or Rejected straight from the list — saved to the database immediately.',
+      },
+      {
+        title: 'Find anything fast',
+        body: 'Search across companies, roles and cities, then narrow the list by city or by status.',
+      },
+      {
+        title: 'Deutsch und Englisch',
+        body: 'Every label, status and date switches between German and English without a reload.',
+      },
+      {
+        title: 'Private to each account',
+        body: 'Email and password sessions, and every query is scoped to the signed-in user. Nobody else can see or change your list.',
+      },
+    ],
+    stackKicker: 'FOR A CLOSER LOOK',
+    stackTitle: 'Small app, production habits.',
+    stackCopy:
+      'Server-side validation, authenticated server actions, user-scoped queries and no credentials in the client. The full source and setup notes are on GitHub.',
+    stack: [
+      { label: 'Framework', value: 'Next.js 16 · App Router' },
+      { label: 'UI', value: 'React 19 · TypeScript' },
+      { label: 'Auth', value: 'Better Auth · email + password' },
+      { label: 'Data', value: 'Neon Postgres · Drizzle ORM' },
+      { label: 'Hosting', value: 'Vercel' },
+    ],
+    sourceCta: 'Read the source on GitHub',
+    source: 'Source',
+    signIn: 'Sign in',
+    language: 'Language',
+    navLabel: 'Main navigation',
+    footer: 'Ausbildung Tracker · Germany',
+  },
+  de: {
+    eyebrow: 'AUSBILDUNG TRACKER · DEUTSCHLAND',
+    titleLines: ['Ausbildungssuche.', 'Ein klarer Blick.'],
+    subtitle:
+      'Ein zweisprachiger Tracker für die Ausbildungssuche in Deutschland. Erfasse jedes Unternehmen, führe jede Bewerbung durch ihre Phasen und sieh sofort, was als Nächstes ansteht.',
+    createAccount: 'Konto erstellen',
+    demoNote:
+      'Ein Klick öffnet einen Gast-Arbeitsbereich mit sechs Beispiel-Bewerbungen. Ohne Anmeldung und ohne E-Mail – die Daten sind nur zum Ausprobieren.',
+    meta: ['EN / DE', 'MOBIL OPTIMIERT', 'KONTENBASIERT', 'NEXT.JS 16'],
+    shotAlt:
+      'Screenshot des Ausbildung Trackers mit vier Kennzahlen über einer Liste von Beispiel-Bewerbungen mit Statusauswahl.',
+    shotCaption: 'ABB. 01 — TRACKER-ANSICHT, DEMO-DATEN',
+    featuresLabel: 'Was die App kann',
+    features: [
+      {
+        title: 'Status mit einem Klick',
+        body: 'Verschiebe eine Bewerbung direkt aus der Liste von Geplant zu Beworben, Gespräch, Angebot oder Abgesagt – sofort in der Datenbank gespeichert.',
+      },
+      {
+        title: 'Schnell alles finden',
+        body: 'Suche über Unternehmen, Fachrichtungen und Städte und filtere die Liste nach Stadt oder Status.',
+      },
+      {
+        title: 'Deutsch und Englisch',
+        body: 'Jede Bezeichnung, jeder Status und jedes Datum wechselt ohne Neuladen zwischen Deutsch und Englisch.',
+      },
+      {
+        title: 'Privat pro Konto',
+        body: 'Anmeldung per E-Mail und Passwort; jede Abfrage ist an den angemeldeten Nutzer gebunden. Niemand sonst sieht deine Liste.',
+      },
+    ],
+    stackKicker: 'FÜR DEN TECHNISCHEN BLICK',
+    stackTitle: 'Kleine App, saubere Arbeitsweise.',
+    stackCopy:
+      'Serverseitige Validierung, authentifizierte Server Actions, nutzergebundene Abfragen und keine Zugangsdaten im Client. Der komplette Quellcode liegt auf GitHub.',
+    stack: [
+      { label: 'Framework', value: 'Next.js 16 · App Router' },
+      { label: 'UI', value: 'React 19 · TypeScript' },
+      { label: 'Auth', value: 'Better Auth · E-Mail + Passwort' },
+      { label: 'Daten', value: 'Neon Postgres · Drizzle ORM' },
+      { label: 'Hosting', value: 'Vercel' },
+    ],
+    sourceCta: 'Quellcode auf GitHub',
+    source: 'Quellcode',
+    signIn: 'Anmelden',
+    language: 'Sprache',
+    navLabel: 'Hauptnavigation',
     footer: 'Ausbildung Tracker · Deutschland',
   },
 } as const
