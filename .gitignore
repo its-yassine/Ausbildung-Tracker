@@ -1,4 +1,11 @@
-__pycache__/
+node_modules/
+.next/
+out/
+build/
+.env*
+!.env.example
 *.db
-.venv/
+*.sqlite
+*.sqlite3
 .DS_Store
+*.tsbuildinfo

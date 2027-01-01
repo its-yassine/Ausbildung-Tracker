@@ -1,66 +1,61 @@
-# Ausbildung Application Tracker (Bewerbungs-Tracker)
-<img width="1737" height="882" alt="image" src="https://github.com/user-attachments/assets/af7f4c79-2642-4d62-bda9-e459c5670998" />
+# Ausbildung Tracker
 
-
-A lightweight web application built with **Python**, **SQLite**, and **Streamlit** to organize and track *Ausbildung* applications for **Fachinformatiker für Anwendungsentwicklung** in Germany.
+A bilingual application tracker for people applying to an Ausbildung in Germany. The Streamlit interface has been replaced with a responsive Next.js app that can be deployed to Vercel.
 
 ## Features
 
-- **Add Applications:** Log company details, target city, specialization, application status, date, and custom notes.
-- **Live Overview Metrics:** Uses SQL `GROUP BY` aggregations to calculate total applications, submitted applications, interviews, and offers in real time.
-- **City Filtering:** Filter logged companies by target city.
-- **Status Management:** Update application progress (`Planned`, `Applied`, `Interview`, `Offer`, `Rejected`) or delete outdated entries.
-- **Local SQLite Storage:** Zero external database setup required—data persists locally in `applications.db`.
+- Track company, city, specialization, status, application date, and notes.
+- Search applications and filter by city or status.
+- Update an application status or remove an entry.
+- View application totals and status counts.
+- Switch the interface between English and German.
+- Responsive layout designed for mobile and desktop.
 
-## Tech Stack
+## Important: session-only data
 
-- **Language:** Python 3
-- **Frontend / UI:** Streamlit
-- **Database:** SQLite (`sqlite3`)
+This version does **not** connect to a database. Applications are held in browser memory and are cleared when you reload, close, or leave the page. Do not enter sensitive information. The existing SQLite file and Streamlit code are not used by the web app. Persistent, private multi-device storage requires enabling the Neon MCP and wiring the connected database before storing real applications.
 
-## Project Structure
+## Tech stack
+
+- Next.js 16 App Router
+- React 19 and TypeScript
+- CSS design tokens and responsive styles
+- Vercel deployment
+
+## Run locally
+
+1. Install Node.js 20.9 or newer.
+2. Install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+3. Start the development server:
+
+   ```bash
+   pnpm dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000).
+
+## Deploy to Vercel
+
+Import this GitHub repository into Vercel and keep the project root at the repository root. Vercel detects Next.js automatically; no Streamlit runtime, Python build step, or database environment variable is needed for this session-only version. Deployments publish the web interface, but they do not preserve application records between sessions.
+
+## Project structure
 
 ```text
-ausbildung-tracker/
-├── app.py              # Streamlit user interface and interaction logic
-├── database.py         # SQLite database initialization and CRUD queries
-├── requirements.txt    # Python package dependencies
-├── .gitignore          # Excludes local database and virtual environment files
-└── README.md           # Project documentation
+app/
+  globals.css        # responsive design system and layouts
+  layout.tsx         # page metadata, fonts, and viewport
+  page.tsx           # app route
+postcss.config.mjs   # Tailwind CSS processing
+components/
+  application-form.tsx
+  tracker-app.tsx
+  translations.ts
+next.config.ts       # security response headers
+package.json
+README.md
 ```
-
-## How to Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/its-yassine/ausbildung-tracker.git
-   cd ausbildung-tracker
-   ```
-
-2. **Create and activate a virtual environment:**
-   ```bash
-   python -m venv .venv
-   # Windows:
-   .venv\Scripts\activate
-   # macOS / Linux:
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Launch the app:**
-   ```bash
-   streamlit run app.py
-   ```
-
----
-
-## Projektübersicht (Deutsch)
-
-Eine schlanke Webanwendung auf Basis von **Python**, **SQLite** und **Streamlit** zur strukturierten Verwaltung von Bewerbungen für eine Ausbildung zum **Fachinformatiker für Anwendungsentwicklung**.
-
-- **Funktionen:** Bewerbungen erfassen, Status aktualisieren, nach Städten filtern und Kennzahlen über SQL-Abfragen (`GROUP BY`) auswerten.
-- **Ziel:** Praktische Umsetzung von Grundlagen in Python, relationalen Datenbanken (SQL) und Versionskontrolle mit Git/GitHub.
