@@ -1,6 +1,10 @@
 # Ausbildung Tracker
 
-A bilingual application tracker for people applying to an Ausbildung in Germany. The Streamlit interface has been replaced with a responsive Next.js app that can be deployed to Vercel.
+A bilingual application tracker for people applying to an Ausbildung in Germany, built with Next.js 16 and deployed on Vercel.
+
+**Live:** https://ausbildung-tracker.vercel.app
+
+![Ausbildung Tracker](docs/screenshot.png)
 
 ## Features
 
@@ -13,7 +17,7 @@ A bilingual application tracker for people applying to an Ausbildung in Germany.
 
 ## Important: session-only data
 
-This version does **not** connect to a database. Applications are held in browser memory and are cleared when you reload, close, or leave the page. Do not enter sensitive information. The existing SQLite file and Streamlit code are not used by the web app. Persistent, private multi-device storage requires enabling the Neon MCP and wiring the connected database before storing real applications.
+This version does **not** connect to a database. Applications live in browser memory for the current session only and are cleared when you reload, close, or leave the page. Nothing is sent to a server. Do not enter sensitive information. Persistent storage is a planned next step.
 
 ## Tech stack
 
@@ -41,7 +45,7 @@ This version does **not** connect to a database. Applications are held in browse
 
 ## Deploy to Vercel
 
-Import this GitHub repository into Vercel and keep the project root at the repository root. Vercel detects Next.js automatically; no Streamlit runtime, Python build step, or database environment variable is needed for this session-only version. Deployments publish the web interface, but they do not preserve application records between sessions.
+Import this GitHub repository into Vercel and keep the project root at the repository root. Vercel detects Next.js automatically; no environment variables are required. Deployments publish the interface, but they do not persist applications between sessions.
 
 ## Project structure
 
